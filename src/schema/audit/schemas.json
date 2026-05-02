@@ -1,0 +1,345 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/validation-finding.json",
+    "title": "JDozerFuzzer Validation Finding",
+    "description": "Post-processed validation finding representing contract violations, schema mismatches, and security findings detected during fuzzing operations",
+    "type": "object",
+    "properties": {
+        "in": {
+            "type": "string",
+            "description": "Target of the validation (where the issue was detected)",
+            "enum": [
+                "statusCode",
+                "payload",
+                "headers",
+                "path",
+                "query",
+                "mutations"
+            ],
+            "examples": [
+                "statusCode",
+                "payload"
+            ]
+        },
+        "type": {
+            "type": "string",
+            "description": "Type of validation finding",
+            "enum": [
+                "STATUS_CODE_VALIDATION",
+                "REQUEST_PAYLOAD_SCHEMA_VALIDATION",
+                "RESPONSE_PAYLOAD_SCHEMA_VALIDATION",
+                "HEADER_VALIDATION",
+                "PATH_VALIDATION",
+                "QUERY_VALIDATION",
+                "SECURITY_FINDING",
+                "PERFORMANCE_ISSUE",
+                "SEMANTIC_VULNERABILITY"
+            ],
+            "examples": [
+                "STATUS_CODE_VALIDATION",
+                "REQUEST_PAYLOAD_SCHEMA_VALIDATION"
+            ]
+        },
+        "severity": {
+            "type": "string",
+            "description": "Severity level of the finding",
+            "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ],
+            "examples": [
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ]
+        },
+        "title": {
+            "type": "string",
+            "description": "Short, human-readable title describing the finding",
+            "minLength": 1,
+            "maxLength": 200,
+            "examples": [
+                "Status code not matched",
+                "Request schema is invalid"
+            ]
+        },
+        "tags": {
+            "type": "array",
+            "description": "Categorization tags for filtering and grouping findings",
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "examples": [
+                    "status-code-validation",
+                    "contract-violation",
+                    "schema-validation"
+                ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+        },
+        "messages": {
+            "type": "array",
+            "description": "Structured error messages with codes and descriptions",
+            "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                    {
+                        "type": "string",
+                        "description": "Error code identifier",
+                        "pattern": "^[a-z0-9-]+$",
+                        "examples": [
+                            "status-code-not-matched",
+                            "contract-violation"
+                        ]
+                    },
+                    {
+                        "type": "string",
+                        "description": "Human-readable error description",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "examples": [
+                            "The status code 201 is not documented"
+                        ]
+                    }
+                ]
+            },
+            "minItems": 1
+        },
+        "recommendation": {
+            "type": "array",
+            "description": "Actionable recommendations to fix the issue",
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+            },
+            "default": []
+        },
+        "validation": {
+            "type": "object",
+            "description": "Detailed validation results and context",
+            "properties": {
+                "statusCode": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 599,
+                    "description": "HTTP status code that failed validation (present when in='statusCode')"
+                },
+                "isValid": {
+                    "type": "boolean",
+                    "description": "Whether the validation passed or failed"
+                },
+                "in": {
+                    "type": "string",
+                    "description": "Target of validation (redundant but useful for consistency)",
+                    "enum": [
+                        "payload",
+                        "statusCode",
+                        "headers",
+                        "path",
+                        "query"
+                    ]
+                },
+                "original": {
+                    "type": "object",
+                    "description": "Original mutation data that caused the validation failure",
+                    "properties": {
+                        "payload": {
+                            "type": "object",
+                            "description": "Original payload mutation data",
+                            "properties": {
+                                "valid": {
+                                    "type": "boolean"
+                                },
+                                "data": {
+                                    "type": "string",
+                                    "contentEncoding": "base64"
+                                },
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "property": {
+                                    "type": "string"
+                                },
+                                "vectorId": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "valid",
+                                "data",
+                                "message",
+                                "id",
+                                "property"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "path": {
+                            "type": "object",
+                            "description": "Original path mutation data",
+                            "properties": {
+                                "valid": {
+                                    "type": "boolean"
+                                },
+                                "data": {
+                                    "type": "string",
+                                    "contentEncoding": "base64"
+                                },
+                                "message": {
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "property": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "valid",
+                                "data",
+                                "message",
+                                "id",
+                                "property"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "isValid": {
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "required": [
+                "isValid"
+            ],
+            "dependentRequired": {
+                "statusCode": [
+                    "in"
+                ],
+                "original": [
+                    "isValid"
+                ]
+            },
+            "oneOf": [
+                {
+                    "description": "Validation for status code",
+                    "properties": {
+                        "statusCode": {
+                            "type": "integer"
+                        },
+                        "isValid": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "statusCode",
+                        "isValid"
+                    ]
+                },
+                {
+                    "description": "Validation with original mutation data",
+                    "properties": {
+                        "original": {
+                            "type": "object"
+                        },
+                        "isValid": {
+                            "type": "boolean"
+                        },
+                        "in": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "original",
+                        "isValid"
+                    ]
+                },
+                {
+                    "description": "Simple boolean validation",
+                    "properties": {
+                        "isValid": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "isValid"
+                    ]
+                }
+            ],
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "in",
+        "type",
+        "severity",
+        "title",
+        "tags",
+        "messages",
+        "validation"
+    ],
+    "allOf": [
+        {
+            "description": "Status code validation specific requirements",
+            "if": {
+                "properties": {
+                    "in": {
+                        "const": "statusCode"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "type": {
+                        "const": "STATUS_CODE_VALIDATION"
+                    },
+                    "validation": {
+                        "required": [
+                            "statusCode",
+                            "isValid"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "description": "Payload validation specific requirements",
+            "if": {
+                "properties": {
+                    "in": {
+                        "const": "payload"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "type": {
+                        "enum": [
+                            "REQUEST_PAYLOAD_SCHEMA_VALIDATION",
+                            "RESPONSE_PAYLOAD_SCHEMA_VALIDATION"
+                        ]
+                    },
+                    "validation": {
+                        "required": [
+                            "original",
+                            "isValid"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

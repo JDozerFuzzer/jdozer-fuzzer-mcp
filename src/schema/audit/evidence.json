@@ -1,0 +1,169 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/evidence.json",
+    "title": "JDozerFuzzer Evidence",
+    "description": "Evidence container for security findings including request, response, indicators and contextual metadata",
+    "type": "object",
+    "properties": {
+        "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Full URL of the API endpoint that was tested",
+            "pattern": "^(https?|http)://[a-zA-Z0-9.-]+(?:\\.[a-zA-Z]{2,})?(?::\\d+)?(?:/[a-zA-Z0-9/._-]*)?$",
+            "examples": [
+                "http://localhost:3001/pet",
+                "https://petstore3.swagger.io/api/v3/pet"
+            ]
+        },
+        "method": {
+            "type": "string",
+            "description": "HTTP method used in the request",
+            "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "HEAD",
+                "OPTIONS",
+                "TRACE"
+            ],
+            "examples": [
+                "POST",
+                "GET",
+                "PUT",
+                "DELETE"
+            ]
+        },
+        "payload": {
+            "type": "object",
+            "description": "Request payload/mutation data sent to the endpoint",
+            "$ref": "file://./payload.json#",
+            "additionalProperties": true
+        },
+        "response": {
+            "type": "object",
+            "description": "Response received from the endpoint",
+            "$ref": "file://./response.json#",
+            "additionalProperties": true
+        },
+        "indicators": {
+            "$ref": "file://./indicator.json#",
+            "additionalProperties": true
+        },
+        "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier of the request that generated this evidence",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "examples": [
+                "00599661-cce0-449b-a24e-82374f584b37"
+            ]
+        },
+        "timestamp": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Unix timestamp (milliseconds) when the evidence was collected",
+            "minimum": 0,
+            "maximum": 9999999999999,
+            "examples": [
+                1776808472679,
+                1766080683616
+            ]
+        },
+        "duration": {
+            "type": "integer",
+            "description": "Request duration in milliseconds (derived from response timings)",
+            "minimum": 0,
+            "maximum": 300000
+        },
+        "severity": {
+            "type": "string",
+            "description": "Assessed severity of the finding",
+            "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ]
+        },
+        "confidence": {
+            "type": "integer",
+            "description": "Confidence level of the finding (0-100)",
+            "minimum": 0,
+            "maximum": 100
+        }
+    },
+    "required": [
+        "endpoint",
+        "method",
+        "indicators",
+        "requestId",
+        "timestamp"
+    ],
+    "dependentRequired": {
+        "duration": [
+            "timestamp"
+        ],
+        "severity": [
+            "confidence"
+        ],
+        "confidence": [
+            "severity"
+        ]
+    },
+    "allOf": [
+        {
+            "description": "If payload is present, it must be a valid object",
+            "if": {
+                "properties": {
+                    "payload": {
+                        "type": "object"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "payload": {
+                        "minProperties": 1
+                    }
+                }
+            }
+        },
+        {
+            "description": "If response is present, it must be a valid object",
+            "if": {
+                "properties": {
+                    "response": {
+                        "type": "object"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "response": {
+                        "minProperties": 1
+                    }
+                }
+            }
+        },
+        {
+            "description": "Calculate duration from response timings if available",
+            "if": {
+                "properties": {
+                    "response": {
+                        "type": "object"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "duration": {
+                        "description": "Can be calculated from response.timings.phases.total"
+                    }
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

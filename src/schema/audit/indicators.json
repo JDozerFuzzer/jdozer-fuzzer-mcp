@@ -1,0 +1,288 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/analysis-indicators.json",
+    "title": "JDozerFuzzer Analysis Indicators",
+    "description": "Collection of analysis indicators describing findings, evidence, and observations from test results",
+    "type": "object",
+    "properties": {
+        "indicators": {
+            "type": "array",
+            "description": "List of analysis indicators with structured and unstructured formats",
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+            },
+            "minItems": 1,
+            "uniqueItems": true
+        },
+        "structured": {
+            "type": "object",
+            "description": "Structured representation of indicators for programmatic processing",
+            "properties": {
+                "payloadReflection": {
+                    "type": "object",
+                    "properties": {
+                        "detected": {
+                            "type": "boolean",
+                            "description": "Whether the payload was reflected in the response"
+                        },
+                        "matchType": {
+                            "type": "string",
+                            "enum": [
+                                "exact_match",
+                                "partial_match",
+                                "encoded_match",
+                                "no_match"
+                            ],
+                            "description": "Type of reflection detected"
+                        },
+                        "confidence": {
+                            "type": "integer",
+                            "description": "Confidence level of the detection (0-100)",
+                            "minimum": 0,
+                            "maximum": 100
+                        }
+                    },
+                    "required": [
+                        "detected",
+                        "confidence"
+                    ]
+                },
+                "statusCode": {
+                    "type": "object",
+                    "properties": {
+                        "code": {
+                            "type": "integer",
+                            "description": "HTTP status code received",
+                            "minimum": 100,
+                            "maximum": 599
+                        },
+                        "success": {
+                            "type": "boolean",
+                            "description": "Whether the status code indicates success (2xx)",
+                            "default": false
+                        },
+                        "interpretation": {
+                            "type": "string",
+                            "description": "Human-readable interpretation of the status code",
+                            "enum": [
+                                "success",
+                                "client_error",
+                                "server_error",
+                                "redirection"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "code",
+                        "success"
+                    ]
+                },
+                "attackTechnique": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "Name of the attack technique used",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "examples": [
+                                "XML bomb",
+                                "XSS injection",
+                                "SQL injection"
+                            ]
+                        },
+                        "category": {
+                            "type": "string",
+                            "description": "Category of the attack",
+                            "enum": [
+                                "XSS",
+                                "SQLi",
+                                "DoS",
+                                "XXE",
+                                "SSRF",
+                                "PathTraversal",
+                                "CommandInjection",
+                                "TypeConfusion"
+                            ]
+                        },
+                        "vectorId": {
+                            "type": "integer",
+                            "description": "Reference to the attack vector ID",
+                            "minimum": 1
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "category"
+                    ]
+                },
+                "context": {
+                    "type": "object",
+                    "properties": {
+                        "original": {
+                            "type": "string",
+                            "description": "Original execution context where the attack was expected to operate",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "examples": [
+                                "XML parsing",
+                                "HTML rendering",
+                                "SQL query",
+                                "JSON parsing"
+                            ]
+                        },
+                        "detected": {
+                            "type": "string",
+                            "description": "Actual context where the payload was processed (if different)",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    "required": [
+                        "original"
+                    ]
+                },
+                "acceptance": {
+                    "type": "object",
+                    "properties": {
+                        "accepted": {
+                            "type": "boolean",
+                            "description": "Whether the payload was accepted by the server"
+                        },
+                        "persisted": {
+                            "type": "boolean",
+                            "description": "Whether the payload appears to be persisted/stored",
+                            "default": false
+                        },
+                        "executed": {
+                            "type": "boolean",
+                            "description": "Whether the payload was executed (client-side only)",
+                            "default": false
+                        }
+                    },
+                    "required": [
+                        "accepted"
+                    ]
+                },
+                "confidenceScore": {
+                    "type": "integer",
+                    "description": "Overall confidence score for the finding (0-100)",
+                    "minimum": 0,
+                    "maximum": 100
+                }
+            },
+            "additionalProperties": false
+        },
+        "metadata": {
+            "type": "object",
+            "description": "Metadata about the indicators collection",
+            "properties": {
+                "totalIndicators": {
+                    "type": "integer",
+                    "description": "Total number of indicators",
+                    "minimum": 0
+                },
+                "hasCriticalFinding": {
+                    "type": "boolean",
+                    "description": "Whether any indicator suggests a critical finding",
+                    "default": false
+                },
+                "summary": {
+                    "type": "string",
+                    "description": "One-sentence summary of the indicators",
+                    "maxLength": 200
+                }
+            }
+        }
+    },
+    "required": [
+        "indicators"
+    ],
+    "dependentSchemas": {
+        "structured": {
+            "required": [
+                "structured"
+            ]
+        }
+    },
+    "allOf": [
+        {
+            "description": "Extract structured data from indicators array when possible",
+            "if": {
+                "properties": {
+                    "indicators": {
+                        "type": "array",
+                        "contains": {
+                            "type": "string",
+                            "pattern": "Trust:\\s*\\d+%"
+                        }
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "structured": {
+                        "properties": {
+                            "confidenceScore": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "description": "Extract status code when present",
+            "if": {
+                "properties": {
+                    "indicators": {
+                        "type": "array",
+                        "contains": {
+                            "type": "string",
+                            "pattern": "Status code:\\s*\\d{3}"
+                        }
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "structured": {
+                        "properties": {
+                            "statusCode": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "description": "Extract technique information",
+            "if": {
+                "properties": {
+                    "indicators": {
+                        "type": "array",
+                        "contains": {
+                            "type": "string",
+                            "pattern": "Technique:"
+                        }
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "structured": {
+                        "properties": {
+                            "attackTechnique": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

@@ -1,0 +1,44 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/audit-record-simple.json",
+    "title": "JDozerFuzzer Audit Record (Simple)",
+    "description": "Compact audit record identifier for fuzzing operations",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "string",
+            "pattern": "^JDF:[0-9a-f-]+:AUD:[a-zA-Z0-9_]+:[0-9a-f-]+$"
+        },
+        "fuzzerId": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "caseId": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "operationId": {
+            "type": "string",
+            "minLength": 1
+        },
+        "schemas": {
+            "type": "array",
+            "items": {
+                "$ref": "file://./schemas.json"
+            }
+        },
+        "vectors": {
+            "type": "array",
+            "items": {
+                "$ref": "file://./vector.json"
+            }
+        }
+    },
+    "required": [
+        "id",
+        "fuzzerId",
+        "caseId",
+        "operationId"
+    ],
+    "additionalProperties": false
+}

@@ -1,0 +1,264 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/request.json",
+    "title": "JDozerFuzzer Request",
+    "description": "Schema representing an HTTP request generated and executed by JDozerFuzzer during fuzzing operations",
+    "type": "object",
+    "properties": {
+        "uuidReq": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the request (often same as uuid field)",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "operationId": {
+            "type": "string",
+            "description": "Identifier of the OpenAPI operation being tested",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+            "examples": [
+                "addPet",
+                "updatePet",
+                "getUserById"
+            ]
+        },
+        "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Complete URL of the request including protocol, host, port, and path",
+            "pattern": "^(https?|http)://[a-zA-Z0-9.-]+(?:\\.[a-zA-Z]{2,})?(?::\\d+)?(?:/[a-zA-Z0-9/._-]*)?$",
+            "examples": [
+                "http://localhost:3001/pet",
+                "https://petstore3.swagger.io/api/v3/pet"
+            ]
+        },
+        "params": {
+            "type": "object",
+            "description": "Parameters associated with the request including payload and path identifiers",
+            "properties": {
+                "payloadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Reference to the payload mutation ID used in this request",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "pathId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Reference to the path mutation ID used in this request",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+        },
+        "payload": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "contentMediaType": "application/json",
+            "description": "Base64-encoded JSON string containing the request body data",
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        },
+        "beforeRequest": {
+            "type": "string",
+            "description": "Name of the hook/function executed before sending the request",
+            "enum": [
+                "beforeRequest"
+            ],
+            "default": "beforeRequest"
+        },
+        "afterResponse": {
+            "type": "string",
+            "description": "Name of the hook/function executed after receiving the response",
+            "enum": [
+                "afterResponse"
+            ],
+            "default": "afterResponse"
+        },
+        "catchErrors": {
+            "type": "string",
+            "description": "Name of the error handler function",
+            "enum": [
+                "onError"
+            ],
+            "default": "onError"
+        },
+        "method": {
+            "type": "string",
+            "description": "HTTP method of the request",
+            "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "HEAD",
+                "OPTIONS",
+                "TRACE"
+            ],
+            "examples": [
+                "POST",
+                "GET",
+                "PUT",
+                "DELETE",
+                "PATCH"
+            ]
+        },
+        "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds",
+            "minimum": 0,
+            "maximum": 300000,
+            "default": 10000,
+            "examples": [
+                10000,
+                30000,
+                60000
+            ]
+        },
+        "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the request instance",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "https": {
+            "type": "object",
+            "description": "HTTPS-specific configuration options",
+            "properties": {},
+            "additionalProperties": true,
+            "default": {}
+        },
+        "defaultName": {
+            "type": "string",
+            "description": "Default path name from OpenAPI specification",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^/[a-zA-Z0-9/{}._-]*$",
+            "examples": [
+                "/pet",
+                "/api/v3/pet",
+                "/pet/{petId}"
+            ]
+        },
+        "body": {
+            "type": "string",
+            "description": "Raw request body as sent to the API (plain text/JSON)",
+            "contentMediaType": "application/json",
+            "minLength": 1
+        },
+        "followRedirect": {
+            "type": "boolean",
+            "description": "Indicates whether redirects should be automatically followed",
+            "default": true
+        },
+        "decompress": {
+            "type": "boolean",
+            "description": "Indicates whether compressed responses should be automatically decompressed",
+            "default": true
+        },
+        "headers": {
+            "type": "object",
+            "description": "HTTP headers sent with the request",
+            "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+            },
+            "required": [
+                "content-type"
+            ],
+            "properties": {
+                "content-type": {
+                    "type": "string",
+                    "description": "Content-Type header indicating media type of the request body",
+                    "enum": [
+                        "application/json",
+                        "application/xml",
+                        "application/x-www-form-urlencoded",
+                        "multipart/form-data"
+                    ],
+                    "default": "application/json"
+                },
+                "authorization": {
+                    "type": "string",
+                    "description": "Authorization header (Bearer token, Basic auth, etc.)",
+                    "pattern": "^(Bearer|Basic) .+$",
+                    "examples": [
+                        "Bearer akjhdaskjhdkashdakjshda",
+                        "Basic dXNlcm5hbWU6cGFzc3dvcmQ="
+                    ]
+                }
+            }
+        },
+        "throwHttpErrors": {
+            "type": "boolean",
+            "description": "Indicates whether HTTP error status codes should throw exceptions",
+            "default": false
+        },
+        "retry": {
+            "type": "integer",
+            "description": "Number of retry attempts for failed requests",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 0
+        },
+        "mutations": {
+            "$ref": "mutation.json",
+            "description": "Mutations applied to the request (payload and/or path modifications)"
+        }
+    },
+    "required": [
+        "uuidReq",
+        "operationId",
+        "url",
+        "method",
+        "uuid",
+        "defaultName",
+        "headers",
+        "mutations"
+    ],
+    "dependentRequired": {
+        "body": [
+            "payload"
+        ],
+        "payload": [
+            "body"
+        ]
+    },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "method": {
+                        "const": "POST"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "body": {
+                        "minLength": 2
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "method": {
+                        "const": "GET"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "body": {
+                        "maxLength": 0
+                    }
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

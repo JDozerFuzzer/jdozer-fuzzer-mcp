@@ -1,0 +1,196 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/response-detailed.json",
+    "title": "JDozerFuzzer Detailed Response",
+    "description": "Detailed HTTP response with decoded body and comprehensive timing information",
+    "type": "object",
+    "properties": {
+        "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code of the response",
+            "minimum": 100,
+            "maximum": 599,
+            "examples": [
+                200,
+                201,
+                400,
+                401,
+                403,
+                404,
+                500
+            ]
+        },
+        "headers": {
+            "type": "object",
+            "description": "HTTP response headers",
+            "additionalProperties": {
+                "type": "string"
+            },
+            "properties": {
+                "x-powered-by": {
+                    "type": "string",
+                    "description": "Server technology identifier",
+                    "examples": [
+                        "Express",
+                        "Jetty",
+                        "nginx",
+                        "Apache"
+                    ]
+                },
+                "content-type": {
+                    "type": "string",
+                    "description": "Media type of the response body",
+                    "pattern": "^[a-z]+/[a-z0-9.-]+(?:;\\s*charset=[a-zA-Z0-9-]+)?$",
+                    "examples": [
+                        "application/json; charset=utf-8",
+                        "application/json"
+                    ]
+                },
+                "content-length": {
+                    "type": "string",
+                    "description": "Response body size in bytes",
+                    "pattern": "^\\d+$"
+                },
+                "etag": {
+                    "type": "string",
+                    "description": "Entity tag for cache validation",
+                    "pattern": "^(W/)?\".+\"$",
+                    "examples": [
+                        "W/\"116-zPlyiNMkVe/ulVcJjuDN0DDBPyg\""
+                    ]
+                },
+                "date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Response generation date and time (RFC 1123 format)",
+                    "pattern": "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \\d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$"
+                },
+                "connection": {
+                    "type": "string",
+                    "enum": [
+                        "keep-alive",
+                        "close"
+                    ],
+                    "description": "Connection control header"
+                },
+                "keep-alive": {
+                    "type": "string",
+                    "description": "Keep-Alive parameters",
+                    "pattern": "^timeout=\\d+(?:, max=\\d+)?$",
+                    "examples": [
+                        "timeout=5",
+                        "timeout=5, max=100"
+                    ]
+                },
+                "server": {
+                    "type": "string",
+                    "description": "Server software information"
+                },
+                "access-control-allow-origin": {
+                    "type": "string",
+                    "description": "CORS allowed origins",
+                    "pattern": "^\\*|https?://.+$"
+                },
+                "access-control-allow-methods": {
+                    "type": "string",
+                    "description": "CORS allowed HTTP methods",
+                    "pattern": "^(GET|POST|PUT|DELETE|PATCH|OPTIONS|HEAD)(?:,\\s*(GET|POST|PUT|DELETE|PATCH|OPTIONS|HEAD))*$"
+                }
+            }
+        },
+        "body": {
+            "type": "string",
+            "description": "Decoded response body (plain text/JSON)",
+            "contentMediaType": "application/json",
+            "minLength": 0
+        },
+        "time": {
+            "type": "integer",
+            "description": "Response time in milliseconds (total duration)",
+            "minimum": 0,
+            "maximum": 300000,
+            "examples": [
+                2,
+                125,
+                509,
+                765
+            ]
+        },
+        "timings": {
+            "$ref": "./timings.json",
+            "description": "Detailed timing measurements for the request-response cycle"
+        },
+        "size": {
+            "type": "integer",
+            "description": "Response body size in bytes (derived from content-length)",
+            "minimum": 0,
+            "examples": [
+                278,
+                119,
+                727
+            ]
+        },
+        "isJson": {
+            "type": "boolean",
+            "description": "Indicates whether the response body is valid JSON",
+            "default": false
+        },
+        "parsedBody": {
+            "type": "object",
+            "description": "Parsed JSON body (present only if isJson is true)",
+            "additionalProperties": true
+        },
+        "securityHeaders": {
+            "type": "object",
+            "description": "Security-related headers analysis",
+            "properties": {
+                "hasCsp": {
+                    "type": "boolean",
+                    "description": "Content-Security-Policy header present"
+                },
+                "hasXFrameOptions": {
+                    "type": "boolean",
+                    "description": "X-Frame-Options header present"
+                },
+                "hasXssProtection": {
+                    "type": "boolean",
+                    "description": "X-XSS-Protection header present"
+                },
+                "hasHsts": {
+                    "type": "boolean",
+                    "description": "Strict-Transport-Security header present"
+                }
+            }
+        }
+    },
+    "required": [
+        "statusCode",
+        "headers",
+        "body",
+        "time"
+    ],
+    "dependentRequired": {
+        "parsedBody": [
+            "isJson"
+        ]
+    },
+    "if": {
+        "properties": {
+            "headers": {
+                "properties": {
+                    "content-type": {
+                        "pattern": "application/json"
+                    }
+                }
+            }
+        }
+    },
+    "then": {
+        "properties": {
+            "isJson": {
+                "const": true
+            }
+        }
+    },
+    "additionalProperties": false
+}

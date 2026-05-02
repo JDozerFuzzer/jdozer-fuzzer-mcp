@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jdozerfuzzer.com/schemas/jdozer-test-result.json",
+  "title": "JDozerFuzzer Test Result",
+  "description": "Complete test result from JDozerFuzzer platform including request, response, mutations, and OpenAPI contract validation",
+  "type": "object",
+  "properties": {
+    "response": {
+      "$ref": "file://./response.json",
+      "description": "HTTP response received from the API including headers, payload, status code, and timing information"
+    },
+    "request": {
+      "$ref": "file://./request.json",
+      "description": "HTTP request sent to the API including method, URL, headers, body, and mutation metadata"
+    },
+    "id": {
+      "type": "string",
+      "description": "Composite unique identifier for the test case in format JDF:fuzzerId:fuzzerType:operationId:caseId",
+      "pattern": "^JDF:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[A-Za-z]+:[a-zA-Z][a-zA-Z0-9]*:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "examples": [
+        "JDF:3edb69ad-3a43-4e20-a081-879d615e5635:FZZ:addPet:05d8a69b-c6ed-42e4-90de-20808eb498fc"
+      ]
+    },
+    "fuzzerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the fuzzer instance that generated this test case",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "examples": [
+        "3edb69ad-3a43-4e20-a081-879d615e5635"
+      ]
+    },
+    "caseId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for the individual test case (typically same as request.uuid)",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "examples": [
+        "05d8a69b-c6ed-42e4-90de-20808eb498fc"
+      ]
+    },
+    "operationId": {
+      "type": "string",
+      "description": "Identifier of the OpenAPI operation being tested",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+      "examples": [
+        "addPet",
+        "updatePet",
+        "getUserById",
+        "createUser"
+      ]
+    },
+    "audit": {
+      "$ref": "file://./audit.json",
+      "description": "OpenAPI contract validation results for both status code and response payload"
+    },
+    "mutations": {
+      "$ref": "file://./mutation.json",
+      "description": "Mutations applied to the request (payload and/or path modifications)"
+    }
+  },
+  "required": [
+    "response",
+    "request",
+    "id",
+    "fuzzerId",
+    "caseId",
+    "operationId",
+    "audit"
+  ],
+  "dependentSchemas": {
+    "mutations": {
+      "description": "If mutations exist, they must be valid according to mutation schema",
+      "allOf": [
+        {
+          "$ref": "file://./mutation.json"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "description": "caseId must match request.uuid for consistency",
+      "if": {
+        "properties": {
+          "request": {
+            "properties": {
+              "uuid": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "caseId": {
+            "const": {
+              "$data": "1/request/uuid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "response.uuidReq must match caseId",
+      "if": {
+        "properties": {
+          "response": {
+            "properties": {
+              "uuidReq": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "caseId": {
+            "const": {
+              "$data": "1/response/uuidReq"
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "operationId must match request.operationId",
+      "if": {
+        "properties": {
+          "request": {
+            "properties": {
+              "operationId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operationId": {
+            "const": {
+              "$data": "1/request/operationId"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

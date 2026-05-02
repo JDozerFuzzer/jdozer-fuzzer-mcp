@@ -1,0 +1,303 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/security-finding.json",
+    "title": "JDozerFuzzer Security Finding",
+    "description": "Security vulnerability finding detected during fuzzing operations including attack vectors, evidence, and remediation guidance",
+    "type": "object",
+    "properties": {
+        "type": {
+            "type": "string",
+            "description": "Type of validation or finding",
+            "enum": [
+                "SECURITY_VALIDATION",
+                "CONTRACT_VALIDATION",
+                "PERFORMANCE_VALIDATION",
+                "SEMANTIC_VALIDATION"
+            ],
+            "examples": [
+                "SECURITY_VALIDATION"
+            ]
+        },
+        "category": {
+            "type": "string",
+            "description": "Primary vulnerability category",
+            "enum": [
+                "XSS",
+                "SQLi",
+                "DoS",
+                "XXE",
+                "SSRF",
+                "PathTraversal",
+                "CommandInjection",
+                "LDAPi",
+                "NoSQLi",
+                "TypeConfusion",
+                "AuthBypass",
+                "IDOR"
+            ],
+            "examples": [
+                "XSS",
+                "SQLi",
+                "DoS",
+                "XXE"
+            ]
+        },
+        "subcategory": {
+            "type": "string",
+            "description": "Specific variant of the vulnerability",
+            "minLength": 1,
+            "maxLength": 100,
+            "examples": [
+                "Reflected XSS",
+                "Stored XSS",
+                "DOM XSS",
+                "XML Bomb",
+                "Union-based SQLi"
+            ]
+        },
+        "severity": {
+            "type": "string",
+            "description": "Severity level of the finding",
+            "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ],
+            "examples": [
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ]
+        },
+        "title": {
+            "type": "string",
+            "description": "Short, human-readable title describing the finding",
+            "minLength": 1,
+            "maxLength": 200,
+            "examples": [
+                "Reflected XSS: XML bomb attack",
+                "SQL Injection in id parameter"
+            ]
+        },
+        "description": {
+            "type": "string",
+            "description": "Detailed description of the finding including context and evidence",
+            "minLength": 1,
+            "maxLength": 2000,
+            "examples": [
+                "Detected reflection of XSS payload in the response. Reflection context: partial_match..."
+            ]
+        },
+        "evidence": {
+            "$ref": "./evidence.json",
+            "description": "Evidence supporting the finding including request, response, and indicators"
+        },
+        "remediation": {
+            "type": "array",
+            "description": "List of actionable remediation steps to fix the vulnerability",
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "examples": [
+                [
+                    "Implement entry sanitization for all fields that accept user data.",
+                    "Use contextual escaping (HTML escape, JavaScript escape, etc.)",
+                    "Configure appropriate Content-Security-Policy headers."
+                ]
+            ]
+        },
+        "cwe": {
+            "type": "string",
+            "description": "Common Weakness Enumeration (CWE) identifier",
+            "pattern": "^CWE-[0-9]{1,5}$",
+            "examples": [
+                "CWE-79",
+                "CWE-89",
+                "CWE-611",
+                "CWE-400"
+            ]
+        },
+        "owasp": {
+            "type": "string",
+            "description": "OWASP API Security Top 10 category",
+            "pattern": "^A\\d{2}:\\d{4}-.*$",
+            "examples": [
+                "A01:2021-Broken Access Control",
+                "A03:2021-Injection"
+            ]
+        },
+        "confidence": {
+            "type": "integer",
+            "description": "Confidence level of the finding (0-100)",
+            "minimum": 0,
+            "maximum": 100,
+            "examples": [
+                70,
+                85,
+                95
+            ]
+        },
+        "metadata": {
+            "$ref": "file://./metadata.json",
+            "description": "Metadata about the detector that identified this finding"
+        }
+    },
+    "required": [
+        "type",
+        "category",
+        "subcategory",
+        "severity",
+        "title",
+        "description",
+        "evidence",
+        "remediation",
+        "cwe",
+        "owasp",
+        "confidence"
+    ],
+    "allOf": [
+        {
+            "description": "Validate category and subcategory consistency",
+            "if": {
+                "properties": {
+                    "category": {
+                        "const": "XSS"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "subcategory": {
+                        "enum": [
+                            "Reflected XSS",
+                            "Stored XSS",
+                            "DOM XSS",
+                            "Self XSS",
+                            "Blind XSS"
+                        ]
+                    },
+                    "cwe": {
+                        "const": "CWE-79"
+                    }
+                }
+            }
+        },
+        {
+            "description": "Validate category and subcategory for SQL injection",
+            "if": {
+                "properties": {
+                    "category": {
+                        "const": "SQLi"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "subcategory": {
+                        "enum": [
+                            "Union-based SQLi",
+                            "Error-based SQLi",
+                            "Blind SQLi",
+                            "Time-based SQLi",
+                            "Boolean-based SQLi"
+                        ]
+                    },
+                    "cwe": {
+                        "const": "CWE-89"
+                    }
+                }
+            }
+        },
+        {
+            "description": "Validate category and subcategory for DoS",
+            "if": {
+                "properties": {
+                    "category": {
+                        "const": "DoS"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "subcategory": {
+                        "enum": [
+                            "XML Bomb",
+                            "Resource Exhaustion",
+                            "Rate Limiting Bypass",
+                            "Regex DoS",
+                            "Log Injection"
+                        ]
+                    },
+                    "cwe": {
+                        "const": "CWE-400"
+                    }
+                }
+            }
+        },
+        {
+            "description": "Validate category and subcategory for XXE",
+            "if": {
+                "properties": {
+                    "category": {
+                        "const": "XXE"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "subcategory": {
+                        "enum": [
+                            "XML Bomb",
+                            "External Entity Expansion",
+                            "Blind XXE",
+                            "Parameter Entities"
+                        ]
+                    },
+                    "cwe": {
+                        "const": "CWE-611"
+                    }
+                }
+            }
+        },
+        {
+            "description": "Confidence must be consistent with severity",
+            "if": {
+                "properties": {
+                    "severity": {
+                        "const": "CRITICAL"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "confidence": {
+                        "minimum": 80
+                    }
+                }
+            }
+        },
+        {
+            "description": "Confidence consistency for HIGH severity",
+            "if": {
+                "properties": {
+                    "severity": {
+                        "const": "HIGH"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "confidence": {
+                        "minimum": 70
+                    }
+                }
+            }
+        }
+    ],
+    "additionalProperties": false
+}

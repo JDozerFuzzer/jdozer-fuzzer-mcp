@@ -1,0 +1,333 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/response.json",
+    "title": "JDozerFuzzer Response",
+    "description": "Schema representing an HTTP response received by JDozerFuzzer during fuzzing operations including headers, payload, timing, and validation data",
+    "type": "object",
+    "properties": {
+        "uuidReq": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier matching the corresponding request UUID",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "payload": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "contentMediaType": "application/json",
+            "description": "Base64-encoded JSON string containing the response body data",
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        },
+        "headers": {
+            "type": "object",
+            "description": "HTTP response headers",
+            "properties": {
+                "x-powered-by": {
+                    "type": "string",
+                    "description": "Server technology identifier",
+                    "examples": [
+                        "Express",
+                        "Jetty",
+                        "nginx",
+                        "Apache"
+                    ]
+                },
+                "content-type": {
+                    "type": "string",
+                    "description": "Media type of the response body",
+                    "pattern": "^[a-z]+/[a-z0-9.-]+(?:;\\s*charset=[a-zA-Z0-9-]+)?$",
+                    "examples": [
+                        "application/json; charset=utf-8",
+                        "application/json",
+                        "application/xml",
+                        "text/html"
+                    ]
+                },
+                "content-length": {
+                    "type": "string",
+                    "description": "Response body size in bytes",
+                    "pattern": "^\\d+$"
+                },
+                "etag": {
+                    "type": "string",
+                    "description": "Entity tag for cache validation",
+                    "pattern": "^(W/)?\".+\"$",
+                    "examples": [
+                        "W/\"77-TgJVWuY4TqPtCHWQyWwYzlOQSpU\"",
+                        "\"abc123\""
+                    ]
+                },
+                "date": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Response generation date and time (RFC 1123 format)",
+                    "pattern": "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \\d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$"
+                },
+                "connection": {
+                    "type": "string",
+                    "enum": [
+                        "keep-alive",
+                        "close"
+                    ],
+                    "description": "Connection control header"
+                },
+                "keep-alive": {
+                    "type": "string",
+                    "description": "Keep-Alive parameters",
+                    "pattern": "^timeout=\\d+(?:, max=\\d+)?$",
+                    "examples": [
+                        "timeout=5",
+                        "timeout=5, max=100"
+                    ]
+                },
+                "server": {
+                    "type": "string",
+                    "description": "Server software information",
+                    "examples": [
+                        "Jetty(9.4.53.v20231009)",
+                        "nginx/1.18.0",
+                        "Apache/2.4.41"
+                    ]
+                },
+                "access-control-allow-origin": {
+                    "type": "string",
+                    "description": "CORS allowed origins",
+                    "pattern": "^\\*|https?://.+$",
+                    "examples": [
+                        "*",
+                        "https://example.com"
+                    ]
+                },
+                "access-control-allow-methods": {
+                    "type": "string",
+                    "description": "CORS allowed HTTP methods",
+                    "pattern": "^(GET|POST|PUT|DELETE|PATCH|OPTIONS|HEAD)(?:,\\s*(GET|POST|PUT|DELETE|PATCH|OPTIONS|HEAD))*$"
+                },
+                "access-control-allow-headers": {
+                    "type": "string",
+                    "description": "CORS allowed headers"
+                },
+                "access-control-expose-headers": {
+                    "type": "string",
+                    "description": "CORS exposed headers"
+                }
+            },
+            "additionalProperties": true
+        },
+        "ip": {
+            "type": "string",
+            "description": "IP address of the server that responded",
+            "oneOf": [
+                {
+                    "format": "ipv4",
+                    "pattern": "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$"
+                },
+                {
+                    "format": "ipv6",
+                    "pattern": "^::1$|^[a-fA-F0-9:]+$"
+                }
+            ],
+            "examples": [
+                "127.0.0.1",
+                "::1",
+                "192.168.1.1",
+                "34.201.224.242"
+            ]
+        },
+        "complete": {
+            "type": "boolean",
+            "description": "Indicates whether the response was fully received without errors",
+            "default": true
+        },
+        "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code of the response",
+            "minimum": 100,
+            "maximum": 599,
+            "examples": [
+                200,
+                201,
+                400,
+                401,
+                403,
+                404,
+                500,
+                502,
+                503
+            ]
+        },
+        "statusMessage": {
+            "type": "string",
+            "description": "HTTP status message corresponding to the status code",
+            "minLength": 1,
+            "maxLength": 100,
+            "examples": [
+                "OK",
+                "Created",
+                "Bad Request",
+                "Not Found",
+                "Internal Server Error"
+            ]
+        },
+        "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Final URL after any redirects",
+            "pattern": "^(https?|http)://[a-zA-Z0-9.-]+(?:\\.[a-zA-Z]{2,})?(?::\\d+)?(?:/[a-zA-Z0-9/._-]*)?$"
+        },
+        "aborted": {
+            "type": "boolean",
+            "description": "Indicates whether the request was aborted before completion",
+            "default": false
+        },
+        "timings": {
+            "$ref": "file://./timings.json",
+            "description": "Detailed timing measurements for the request-response cycle"
+        },
+        "time": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Unix timestamp (milliseconds) when the response was completed (same as timings.end)",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "audit": {
+            "type": "object",
+            "description": "OpenAPI contract validation results",
+            "properties": {
+                "statusCode": {
+                    "type": "object",
+                    "description": "Validation of HTTP status code against OpenAPI specification",
+                    "properties": {
+                        "isValid": {
+                            "type": "boolean",
+                            "description": "Whether the status code is defined in the OpenAPI specification for this operation"
+                        },
+                        "errors": {
+                            "type": "array",
+                            "description": "List of validation errors if status code is not defined",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "description": "Error message describing the validation failure"
+                                    }
+                                },
+                                "required": [
+                                    "message"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "default": []
+                        }
+                    },
+                    "required": [
+                        "isValid"
+                    ],
+                    "additionalProperties": false
+                },
+                "payload": {
+                    "type": "object",
+                    "description": "Validation of response body against OpenAPI schema",
+                    "properties": {
+                        "isValid": {
+                            "type": "boolean",
+                            "description": "Whether the response body conforms to the OpenAPI schema definition"
+                        },
+                        "errors": {
+                            "type": "array",
+                            "description": "List of schema validation errors",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "description": "Error message describing the validation failure"
+                                    },
+                                    "instancePath": {
+                                        "type": "string",
+                                        "description": "JSON path to the property that failed validation",
+                                        "examples": [
+                                            "/code",
+                                            "/name",
+                                            "/tags/0/id"
+                                        ]
+                                    },
+                                    "schemaPath": {
+                                        "type": "string",
+                                        "description": "Path to the schema rule that was violated",
+                                        "examples": [
+                                            "#/properties/code/type",
+                                            "#/properties/name/pattern"
+                                        ]
+                                    },
+                                    "keyword": {
+                                        "type": "string",
+                                        "description": "Validation keyword that failed",
+                                        "examples": [
+                                            "type",
+                                            "required",
+                                            "pattern",
+                                            "minLength"
+                                        ]
+                                    },
+                                    "params": {
+                                        "type": "object",
+                                        "description": "Additional parameters for the validation error"
+                                    }
+                                },
+                                "required": [
+                                    "message"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "default": []
+                        }
+                    },
+                    "required": [
+                        "isValid"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "required": [
+                "statusCode",
+                "payload"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "uuidReq",
+        "headers",
+        "statusCode",
+        "statusMessage",
+        "url",
+        "timings",
+        "audit"
+    ],
+    "dependentRequired": {
+        "payload": [
+            "headers"
+        ],
+        "complete": [
+            "aborted"
+        ]
+    },
+    "if": {
+        "properties": {
+            "statusCode": {
+                "minimum": 400
+            }
+        }
+    },
+    "then": {
+        "properties": {
+            "payload": {
+                "description": "Error responses may contain error details in payload"
+            }
+        }
+    },
+    "additionalProperties": false
+}

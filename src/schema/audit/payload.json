@@ -1,0 +1,220 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/attack-vector.json",
+    "title": "JDozerFuzzer Attack Vector",
+    "description": "Detailed attack vector definition used for fuzzing operations including payload, technique, and classification metadata",
+    "type": "object",
+    "properties": {
+        "id": {
+            "type": "integer",
+            "description": "Unique numeric identifier for the attack vector",
+            "minimum": 1,
+            "maximum": 99999,
+            "examples": [
+                495,
+                21,
+                176
+            ]
+        },
+        "description": {
+            "type": "string",
+            "description": "Human-readable description of the attack vector",
+            "minLength": 1,
+            "maxLength": 200,
+            "examples": [
+                "XML bomb attack",
+                "XSS with focus event y autofocus",
+                "Classic vectors (XSS crypt)"
+            ]
+        },
+        "script": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "contentMediaType": "text/plain",
+            "description": "Base64-encoded attack payload script",
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+            "examples": [
+                "PCFET0NUWVBFIGZvbyBbPCFFTlRJVFkgYSAiYSI+..."
+            ]
+        },
+        "type": {
+            "type": "string",
+            "description": "Primary vulnerability category",
+            "enum": [
+                "XSS",
+                "SQLi",
+                "DoS",
+                "XXE",
+                "SSRF",
+                "PathTraversal",
+                "CommandInjection",
+                "LDAPi",
+                "NoSQLi",
+                "TypeConfusion",
+                "FormatString",
+                "BufferOverflow",
+                "XXE_DoS",
+                "ReDoS"
+            ],
+            "examples": [
+                "DoS",
+                "XSS",
+                "SQLi"
+            ]
+        },
+        "owasp_category": {
+            "type": "string",
+            "description": "OWASP API Security Top 10 category",
+            "enum": [
+                "A01:2021-Broken Access Control",
+                "A02:2021-Cryptographic Failures",
+                "A03:2021-Injection",
+                "A04:2021-Insecure Design",
+                "A05:2021-Security Misconfiguration",
+                "A06:2021-Vulnerable and Outdated Components",
+                "A07:2021-Identification and Authentication Failures",
+                "A08:2021-Software and Data Integrity Failures",
+                "A09:2021-Security Logging and Monitoring Failures",
+                "A10:2021-Server-Side Request Forgery"
+            ],
+            "examples": [
+                "A01:2021-Broken Access Control",
+                "A03:2021-Injection"
+            ]
+        },
+        "subcategory": {
+            "type": "string",
+            "description": "Specific variant of the attack vector",
+            "minLength": 1,
+            "maxLength": 100,
+            "examples": [
+                "XML Bomb",
+                "Stored XSS",
+                "Reflected XSS",
+                "Blind SQLi",
+                "Union SQLi"
+            ]
+        },
+        "context": {
+            "type": "string",
+            "description": "Execution context or environment where the attack applies",
+            "minLength": 1,
+            "maxLength": 100,
+            "examples": [
+                "XML parsing",
+                "HTML rendering",
+                "JSON parsing",
+                "SQL query",
+                "File system"
+            ]
+        },
+        "tags": {
+            "type": "string",
+            "description": "Comma-separated tags for categorization and filtering",
+            "pattern": "^[a-z0-9-]+(?:,[a-z0-9-]+)*$",
+            "examples": [
+                "xml-bomb,dos",
+                "xss,stored",
+                "sqli,blind"
+            ]
+        },
+        "technique": {
+            "type": "string",
+            "description": "Technical name of the attack technique",
+            "minLength": 1,
+            "maxLength": 100,
+            "examples": [
+                "XML bomb",
+                "JavaScript injection",
+                "Union-based SQL injection",
+                "Time-based blind SQLi"
+            ]
+        },
+        "browser_specific": {
+            "type": "string",
+            "description": "Browser compatibility or specificity (for client-side attacks)",
+            "enum": [
+                "All",
+                "Chrome",
+                "Firefox",
+                "Safari",
+                "Edge",
+                "IE",
+                "None"
+            ],
+            "default": "All",
+            "examples": [
+                "All",
+                "Chrome",
+                "Firefox"
+            ]
+        },
+        "severity": {
+            "type": "string",
+            "description": "Default severity level of the attack vector",
+            "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "CRITICAL"
+            ],
+            "examples": [
+                "HIGH",
+                "CRITICAL",
+                "MEDIUM"
+            ]
+        },
+        "cwe_id": {
+            "type": "string",
+            "description": "Common Weakness Enumeration (CWE) identifier",
+            "pattern": "^CWE-[0-9]{1,5}$",
+            "examples": [
+                "CWE-611",
+                "CWE-79",
+                "CWE-89",
+                "CWE-400"
+            ]
+        },
+        "mitigation": {
+            "type": "array",
+            "description": "Recommended mitigation strategies",
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+            },
+            "examples": [
+                [
+                    "Disable external entity processing",
+                    "Use secure XML parsers"
+                ],
+                [
+                    "Implement input sanitization",
+                    "Use CSP headers"
+                ]
+            ]
+        },
+        "detection_score": {
+            "type": "number",
+            "description": "Likelihood of detection by standard WAF/security tools (0-1)",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5
+        },
+        "impact_score": {
+            "type": "number",
+            "description": "Potential impact score if exploited (0-1)",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.7
+        }
+    },
+    "required": [
+        "id",
+        "description",
+        "type",
+        "subcategory",
+        "context"
+    ],
+    "additionalProperties": false
+}

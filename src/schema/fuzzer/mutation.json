@@ -1,0 +1,134 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/mutation.json",
+    "title": "JDozerFuzzer Mutation",
+    "description": "Schema representing a mutation applied to a request parameter or payload field during fuzzing operations",
+    "type": "object",
+    "properties": {
+        "payload": {
+            "type": "object",
+            "description": "Mutation applied to the request payload body",
+            "properties": {
+                "valid": {
+                    "type": "boolean",
+                    "description": "Indicates whether the mutation conforms to the expected schema (false = malformed/malicious test case)"
+                },
+                "data": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "application/json",
+                    "description": "Base64-encoded JSON string containing the mutated payload data sent to the API",
+                    "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+                },
+                "message": {
+                    "type": "string",
+                    "description": "Human-readable description of the mutation type (e.g., XSS vector, SQL injection, type confusion)",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "examples": [
+                        "XSS with focus event y autofocus",
+                        "Classic vectors (XSS crypt)",
+                        "should not work with 'documentId' of type 'number'"
+                    ]
+                },
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Unique identifier for the mutation instance",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "property": {
+                    "type": "string",
+                    "description": "JSON path expression indicating which field/property was mutated",
+                    "pattern": "^\\[?['\"]?[a-zA-Z_][a-zA-Z0-9_]*['\"]?\\](?:\\[['\"]?[a-zA-Z_][a-zA-Z0-9_]*['\"]?\\])*$",
+                    "examples": [
+                        "['photoUrls'][0]",
+                        "['file']['mimeType']",
+                        "['email']"
+                    ]
+                },
+                "vectorId": {
+                    "type": "integer",
+                    "description": "Numeric identifier for the attack vector or mutation strategy used",
+                    "minimum": 1,
+                    "maximum": 99999
+                }
+            },
+            "required": [
+                "valid",
+                "data",
+                "message",
+                "id",
+                "property"
+            ],
+            "additionalProperties": false
+        },
+        "path": {
+            "type": "object",
+            "description": "Mutation applied to path parameters",
+            "properties": {
+                "valid": {
+                    "type": "boolean",
+                    "description": "Indicates whether the path parameter mutation conforms to expected format"
+                },
+                "data": {
+                    "type": "string",
+                    "contentEncoding": "base64",
+                    "contentMediaType": "application/json",
+                    "description": "Base64-encoded JSON string containing the mutated path parameters",
+                    "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+                },
+                "message": {
+                    "type": "string",
+                    "description": "Description of the path parameter mutation",
+                    "minLength": 1,
+                    "maxLength": 500
+                },
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Unique identifier for the path mutation instance"
+                },
+                "property": {
+                    "type": "string",
+                    "description": "Name of the path parameter that was mutated",
+                    "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$",
+                    "examples": [
+                        "documentId",
+                        "from",
+                        "petId"
+                    ]
+                }
+            },
+            "required": [
+                "valid",
+                "data",
+                "message",
+                "id",
+                "property"
+            ],
+            "additionalProperties": false
+        },
+        "isValid": {
+            "type": "boolean",
+            "description": "Overall validation status of all mutations combined (true if all mutations are valid, false if any mutation is invalid)"
+        }
+    },
+    "required": [
+        "isValid"
+    ],
+    "anyOf": [
+        {
+            "description": "At least one mutation type (payload or path) must be present",
+            "required": [
+                "payload"
+            ]
+        },
+        {
+            "required": [
+                "path"
+            ]
+        }
+    ],
+    "additionalProperties": false
+}

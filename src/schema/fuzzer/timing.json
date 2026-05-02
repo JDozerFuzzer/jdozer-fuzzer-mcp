@@ -1,0 +1,186 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://jdozerfuzzer.com/schemas/timings.json",
+    "title": "JDozerFuzzer Request Timings",
+    "description": "Detailed timing measurements for HTTP request lifecycle including network phases and request/response milestones",
+    "type": "object",
+    "properties": {
+        "start": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Unix timestamp (milliseconds) when the request was initiated",
+            "minimum": 0,
+            "maximum": 9999999999999,
+            "examples": [
+                1776808485809,
+                1766080683616
+            ]
+        },
+        "socket": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when a socket was allocated/assigned for the connection",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "lookup": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when DNS lookup completed",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "connect": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when TCP connection was established",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "secureConnect": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when TLS/SSL handshake completed (present only for HTTPS requests)",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "upload": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when request body upload completed",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "response": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when first byte of response was received",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "end": {
+            "type": "integer",
+            "format": "unix-timestamp",
+            "description": "Timestamp when response was fully received",
+            "minimum": 0,
+            "maximum": 9999999999999
+        },
+        "phases": {
+            "type": "object",
+            "description": "Calculated durations for each phase of the request in milliseconds",
+            "properties": {
+                "wait": {
+                    "type": "integer",
+                    "description": "Time spent waiting for an available socket in the pool (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 300000,
+                    "default": 0
+                },
+                "dns": {
+                    "type": "integer",
+                    "description": "DNS lookup duration (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 30000,
+                    "examples": [
+                        0,
+                        2,
+                        15,
+                        45
+                    ]
+                },
+                "tcp": {
+                    "type": "integer",
+                    "description": "TCP connection establishment duration (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 30000,
+                    "examples": [
+                        0,
+                        125,
+                        189,
+                        350
+                    ]
+                },
+                "tls": {
+                    "type": "integer",
+                    "description": "TLS/SSL handshake duration (milliseconds, 0 for HTTP requests)",
+                    "minimum": 0,
+                    "maximum": 10000,
+                    "examples": [
+                        0,
+                        252,
+                        383,
+                        650
+                    ]
+                },
+                "request": {
+                    "type": "integer",
+                    "description": "Time to upload request body (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 30000,
+                    "examples": [
+                        0,
+                        45,
+                        127
+                    ]
+                },
+                "firstByte": {
+                    "type": "integer",
+                    "description": "Time to first byte (TTFB) - duration from end of upload to first response byte (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 60000,
+                    "examples": [
+                        1,
+                        125,
+                        191,
+                        450
+                    ]
+                },
+                "download": {
+                    "type": "integer",
+                    "description": "Response body download duration (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 60000,
+                    "examples": [
+                        0,
+                        23,
+                        87
+                    ]
+                },
+                "total": {
+                    "type": "integer",
+                    "description": "Total request duration from start to end (milliseconds)",
+                    "minimum": 0,
+                    "maximum": 300000,
+                    "examples": [
+                        1,
+                        509,
+                        765,
+                        1250
+                    ]
+                }
+            },
+            "required": [
+                "wait",
+                "dns",
+                "tcp",
+                "tls",
+                "request",
+                "firstByte",
+                "download",
+                "total"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "start",
+        "socket",
+        "lookup",
+        "connect",
+        "upload",
+        "response",
+        "end",
+        "phases"
+    ],
+    "additionalProperties": false
+}
